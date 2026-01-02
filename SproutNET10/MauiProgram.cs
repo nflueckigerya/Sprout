@@ -13,10 +13,11 @@ public static class MauiProgram
             .UseMauiCommunityToolkitMarkup()
             .ConfigureFonts(fonts =>
             {
-                fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
-                fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 fonts.AddFont("ArchivoBlack-Regular.ttf", "ArchivoBlackRegular");
                 fonts.AddFont("FA7-FreeSolid900.otf", "FASolid");
+                fonts.AddFont("calibri.ttf", "CNormal");
+                fonts.AddFont("calibrib.ttf", "CBold");
+                fonts.AddFont("calibrii.ttf", "CItalic");
             });
 
 #if DEBUG
