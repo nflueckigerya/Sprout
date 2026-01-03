@@ -8,10 +8,22 @@ namespace SproutNET10;
 
 public class MainPage : ContentPage
 {
-    private ContentView _activePage;
-    private Label _navCalendar;
-    private Label _navHome;
-    private Label _navPlus;
+    
+    // Variables with underscore are for the whole class and variables without it ar possibly only available in the current method
+    private ContentView _activePage = null!; // Tell the compiler not to worry that this is null at first
+    private Label _navCalendar = null!;
+    private Label _navHome = null!;
+    private Label _navPlus = null!;
+    
+    private ContentView _activeStep = null!;
+    private int _stepIndex;
+    private Border _step1Nav = null!;
+    private Border _step2Nav = null!;
+    private Border _step3Nav = null!;
+    private Border _step4Nav = null!;
+    private Border[] _stepsArray = null!;
+    private Border _buttonContinue = null!;
+    private Border _buttonBack = null!;
     
     public MainPage()
     {
@@ -101,7 +113,7 @@ public class MainPage : ContentPage
     
     private Border CreatePlantCard(string title, string imageSource) => new Border
     {
-        StrokeShape = new RoundRectangle { CornerRadius = 20 },
+        StrokeShape = new RoundRectangle { CornerRadius = 10 },
         StrokeThickness = 0,
         HeightRequest = 200,
         WidthRequest = 300,
@@ -130,90 +142,110 @@ public class MainPage : ContentPage
         }
     }.Margin(0, 10);
 
-    private Grid BuildNewPlantStepOne() => new Grid
+    private Grid BuildNewPlant()
     {
-        RowDefinitions = Rows.Define(80, Auto),
-        Children =
+        _stepIndex = 0;
+        _activeStep = new ContentView();
+        
+        // Need to build the stepper first so the list with the steps is created before we call updateStepper
+        var prebuildStepper = BuildStepper();
+        
+        UpdateStepper(0);
+        
+        return new Grid
         {
-            BuildStepper().Row(0),
-            BuildStep1Forms().Row(1)
-        }
-    }.Margin(15, 0);
-
-    private Border BuildStepper() => new Border
-    {
-        StrokeShape = new RoundRectangle { CornerRadius = 20 },
-        StrokeThickness = 0,
-        Content = new Grid{
-            ColumnDefinitions = Columns.Define(Stars(1), Stars(1), Stars(1), Stars(1)),
+            RowDefinitions = Rows.Define(80, Auto, 80),
             Children =
             {
-                new Border
-                {
-                    StrokeShape = new RoundRectangle { CornerRadius = 45 },
-                    StrokeThickness = 0,
-                    HeightRequest = 50,
-                    WidthRequest = 50,
-                    Content = new Label()
-                        .Text("1")
-                        .Font(family: "CBold", size: 30)
-                        .TextColor(Colors.White)
-                        .TextCenter()
-                
-                }.BackgroundColor(TitleColor)
-                .Column(0),
-                
-                new Border
-                {
-                    StrokeShape = new RoundRectangle { CornerRadius = 45 }, 
-                    StrokeThickness = 0, 
-                    HeightRequest = 50, 
-                    WidthRequest = 50, 
-                    Content = new Label()
-                        .Text("2")
-                        .Font(family: "CBold", size: 30)
-                        .TextColor(Colors.White)
-                        .TextCenter()
-                    
-                }.BackgroundColor(InputBoxColor)
-                .Column(1),
-                
-                new Border
-                {
-                    StrokeShape = new RoundRectangle { CornerRadius = 45 }, 
-                    StrokeThickness = 0, 
-                    HeightRequest = 50, 
-                    WidthRequest = 50, 
-                    Content = new Label()
-                        .Text("3")
-                        .Font(family: "CBold", size: 30)
-                        .TextColor(Colors.White) 
-                        .TextCenter()
-                    
-                }.BackgroundColor(InputBoxColor)
-                .Column(2),
-                
-                new Border
-                {
-                    StrokeShape = new RoundRectangle { CornerRadius = 45 }, 
-                    StrokeThickness = 0,
-                    HeightRequest = 50, 
-                    WidthRequest = 50, 
-                    Content = new Label()
-                        .Text("4")
-                        .Font(family: "CBold", size: 30)
-                        .TextColor(Colors.White) 
-                        .TextCenter()
-                    
-                }.BackgroundColor(InputBoxColor)
-                .Column(3)
+                prebuildStepper.Row(0),
+                _activeStep.Row(1),
+                BuildFormControl().Row(2)
             }
-        }
-    }.BackgroundColor(ContainerColor);
+        }.Margin(15, 0);
+    }
+        
+
+    private Border BuildStepper()
+    {
+        _step1Nav = new Border
+            {
+                StrokeShape = new RoundRectangle { CornerRadius = 45 },
+                StrokeThickness = 0,
+                HeightRequest = 50,
+                WidthRequest = 50,
+                Content = new Label()
+                    .Text("1")
+                    .Font(family: "CBold", size: 30)
+                    .TextColor(Colors.White)
+                    .TextCenter()
+
+            }.BackgroundColor(TitleColor);
+
+        _step2Nav = new Border
+            {
+                StrokeShape = new RoundRectangle { CornerRadius = 45 },
+                StrokeThickness = 0,
+                HeightRequest = 50,
+                WidthRequest = 50,
+                Content = new Label()
+                    .Text("2")
+                    .Font(family: "CBold", size: 30)
+                    .TextColor(Colors.White)
+                    .TextCenter()
+
+            }.BackgroundColor(InputBoxColor);
+
+        _step3Nav = new Border
+            {
+                StrokeShape = new RoundRectangle { CornerRadius = 45 },
+                StrokeThickness = 0,
+                HeightRequest = 50,
+                WidthRequest = 50,
+                Content = new Label()
+                    .Text("3")
+                    .Font(family: "CBold", size: 30)
+                    .TextColor(Colors.White)
+                    .TextCenter()
+
+            }.BackgroundColor(InputBoxColor);
+
+        _step4Nav = new Border
+            {
+                StrokeShape = new RoundRectangle { CornerRadius = 45 },
+                StrokeThickness = 0,
+                HeightRequest = 50,
+                WidthRequest = 50,
+                Content = new Label()
+                    .Text("4")
+                    .Font(family: "CBold", size: 30)
+                    .TextColor(Colors.White)
+                    .TextCenter()
+
+            }.BackgroundColor(InputBoxColor);
+
+        _stepsArray = [_step1Nav, _step2Nav, _step3Nav, _step4Nav];
+        
+        return new Border
+        {
+            StrokeShape = new RoundRectangle { CornerRadius = 10 },
+            StrokeThickness = 0,
+            Content = new Grid{
+                ColumnDefinitions = Columns.Define(Stars(1), Stars(1), Stars(1), Stars(1)),
+                Children =
+                {
+                    _step1Nav.Column(0),
+                    _step2Nav.Column(1),
+                    _step3Nav.Column(2),
+                    _step4Nav.Column(3)
+                }
+            }
+        }.BackgroundColor(ContainerColor);
+    } 
+    
 
     private Border BuildStep1Forms() => new Border
     {
-        StrokeShape = new RoundRectangle { CornerRadius = 20 },
+        StrokeShape = new RoundRectangle { CornerRadius = 10 },
         StrokeThickness = 0,
         Content = new Grid
         {
@@ -287,7 +319,61 @@ public class MainPage : ContentPage
             }
         }.Margin(15, 15)
     }.BackgroundColor(ContainerColor)
-    .Margin(0, 15);
+    .Margin(new Thickness(0, 15, 0, 5));
+
+    private Grid BuildFormControl()
+    {
+        _buttonBack = new Border
+            {
+                StrokeShape = new RoundRectangle { CornerRadius = 10 },
+                StrokeThickness = 0,
+                HeightRequest = 60,
+                Content = new Label()
+                    .Text("BACK")
+                    .Font(family: "ArchivoBlackRegular", size: 20)
+                    .TextColor(Colors.White)
+                    .Center()
+
+            }.BackgroundColor(TitleColor)
+            .Column(0)
+            .Margin(new Thickness(0, 0, 7.5, 0));
+        
+        // We need to do this after the button is created because of the CreateNavCommand that checks for the _button variable before it gets assigned to it
+        _buttonBack.GestureRecognizers.Add(new TapGestureRecognizer
+        {
+            Command = CreateNavCommand(_buttonBack, -1)
+        });
+
+        _buttonContinue = new Border
+            {
+                StrokeShape = new RoundRectangle { CornerRadius = 10 },
+                StrokeThickness = 0,
+                HeightRequest = 60,
+                Content = new Label()
+                    .Text("CONTINUE")
+                    .Font(family: "ArchivoBlackRegular", size: 20)
+                    .TextColor(Colors.White)
+                    .Center()
+
+            }.BackgroundColor(TitleColor)
+            .Column(1)
+            .Margin(new Thickness(7.5, 0, 0, 0));
+        
+        _buttonContinue.GestureRecognizers.Add(new TapGestureRecognizer
+        {
+            Command = CreateNavCommand(_buttonContinue, 1)
+        });
+        
+        return new Grid
+        {
+            ColumnDefinitions = Columns.Define(Stars(1), Stars(1)),
+            Children =
+            {
+                _buttonBack.Column(0),
+                _buttonContinue.Column(1)
+            }
+        };
+    }
     
     private Grid BuildNav()
     {
@@ -349,21 +435,22 @@ public class MainPage : ContentPage
         // Chooses new content based on index
         View newPage = index switch
         {
+            //How can I reach the default, I have to put something in on call
             0 => BuildNoReminder(),
             1 => BuildPlantList(),
-            2 => BuildNewPlantStepOne(),
-            _ => BuildPlantList() // Default
+            2 => BuildNewPlant(),
+            _ => BuildPlantList() // Most certain only her for the compiler
         };
 
-        // Swaps the active page
+        // Swap the active page
         _activePage.Content = newPage;
 
-        // Resets all colors
+        // Reset all colors
         _navCalendar.TextColor = ContainerColor;
         _navHome.TextColor = ContainerColor;
         _navPlus.TextColor = ContainerColor;
         
-        // Highlights the active icon
+        // Highlight the active icon
         switch (index)
         {
             case 0: _navCalendar.TextColor = ActiveIconColor; break;
@@ -371,4 +458,47 @@ public class MainPage : ContentPage
             case 2: _navPlus.TextColor = ActiveIconColor; break;
         }
     }
+
+    private void UpdateStepper(int direction)
+    {
+        // Math.Clamp sets everything to high to max and everything to low to min
+        _stepIndex = Math.Clamp(_stepIndex + direction, 0, 3);
+        
+        View newStep = _stepIndex switch
+        {
+            0 => BuildStep1Forms(),
+            1 => BuildStep1Forms(),
+            2 => BuildStep1Forms(),
+            3 => BuildStep1Forms(),
+            _ => BuildStep1Forms() // Most certain only her for the compiler
+        };
+        
+        //Swap the active step
+        _activeStep.Content = newStep;
+        
+        // Reset all colors and highlight active step
+        // Set color based on whether the current item matches the index
+        for (var i = 0; i < _stepsArray.Length; i++)
+            _stepsArray[i].BackgroundColor = (i == _stepIndex) ? TitleColor : InputBoxColor;
+        
+        if (_buttonContinue is not null && _buttonContinue.Content is Label btnLabel)
+        {
+            btnLabel.Text = (_stepIndex == 3) ? "SAVE" : "CONTINUE";
+        }
+    }
+    
+    // New is enough because it is already known that I want to return a command
+    private Command CreateNavCommand(View button, int direction) => new (async () =>
+    {
+        try
+        {
+            await button.ScaleToAsync(0.95, 75);
+            await button.ScaleToAsync(1, 75);
+            UpdateStepper(direction);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Navigation error: {ex.Message}");
+        }
+    });
 }
