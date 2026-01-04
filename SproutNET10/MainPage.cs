@@ -16,17 +16,24 @@ public class MainPage : ContentPage
 
     private ContentView _activeStep = null!;
     private int _stepIndex;
+    
     private Border _step1Nav = null!;
+    private string _plantName = null!;
+    private string _plantType = null!;
+    private string _plantDescription = null!;
+    
     private Border _step2Nav = null!;
+    private string _previewImage = "default_plant.jpg";
+    
     private Border _step3Nav = null!;
+    private DateTime _selectedDate = DateTime.Today;
+    private int _plantReminderInterval;
+   
     private Border _step4Nav = null!;
+    
     private Border[] _stepsArray = null!;
     private Border _buttonContinue = null!;
     private Border _buttonBack = null!;
-
-    private string _previewImage = "default_plant.jpg";
-
-    private DateTime _selectedDate = DateTime.Today;
 
     public MainPage()
     {
@@ -265,10 +272,12 @@ public class MainPage : ContentPage
                             StrokeThickness = 2,
                             Stroke = SuccessColor,
                             Content = new Entry()
+                                .Text(_plantName)
                                 .Placeholder("Name for your plant")
                                 .Font(family: "CNormal", size: 16)
                                 .PlaceholderColor(ContainerColor)
                                 .TextColor(Colors.White)
+                                .Invoke(en => en.TextChanged += (s, e) => _plantName = e.NewTextValue)
                         }.Row(1)
                         .BackgroundColor(InputBoxColor),
 
@@ -286,10 +295,12 @@ public class MainPage : ContentPage
                             StrokeThickness = 2,
                             Stroke = ErrorColor,
                             Content = new Entry()
+                                .Text(_plantType)
                                 .Placeholder("Type of your plant")
                                 .Font(family: "CNormal", size: 16)
                                 .PlaceholderColor(ContainerColor)
                                 .TextColor(Colors.White)
+                                .Invoke(en => en.TextChanged += (s, e) => _plantType = e.NewTextValue)
                         }.Row(3)
                         .BackgroundColor(InputBoxColor),
 
@@ -307,11 +318,13 @@ public class MainPage : ContentPage
                             StrokeThickness = 2,
                             Stroke = ErrorColor,
                             Content = new Editor()
+                                .Text(_plantDescription)
                                 .Placeholder("More information here (about caring or special things about your plant)")
                                 .Font(family: "CNormal", size: 16)
                                 .PlaceholderColor(ContainerColor)
                                 .TextColor(Colors.White)
                                 .Height(100)
+                                .Invoke(en => en.TextChanged += (s, e) => _plantDescription = e.NewTextValue)
                         }.Row(5)
                         .BackgroundColor(InputBoxColor),
                 }
@@ -387,7 +400,7 @@ public class MainPage : ContentPage
                                 StrokeShape = new RoundRectangle { CornerRadius = 5 },
                                 StrokeThickness = 0,
                                 HeightRequest = 250,
-                                Content = CreatePlantCard("Preview", _previewImage)
+                                Content = CreatePlantCard(_plantName ?? "Groot", _previewImage)
                             }.Row(2)
                             .BackgroundColor(InputBoxColor)
                             .Margin(new Thickness(15, 0, 15, 15))
@@ -465,10 +478,24 @@ public class MainPage : ContentPage
                             StrokeThickness = 2,
                             Stroke = ErrorColor,
                             Content = new Entry()
+                                .Text(_plantReminderInterval == 0 ? "" : _plantReminderInterval.ToString())
                                 .Placeholder("Amount of days later for reminder")
                                 .Font(family: "CNormal", size: 16)
                                 .PlaceholderColor(ContainerColor)
                                 .TextColor(Colors.White)
+                                .Invoke(en => en.TextChanged += (s, e) => 
+                                {
+                                    // Try to parse the text. If it's a number, update our variable.
+                                    if (int.TryParse(e.NewTextValue, out int result))
+                                    {
+                                        _plantReminderInterval = result;
+                                    }
+                                    else 
+                                    {
+                                        // If the user deletes everything (empty string), set it to 0
+                                        _plantReminderInterval = 0;
+                                    }
+                                })
                         }.Row(3)
                         .BackgroundColor(InputBoxColor)
                 }

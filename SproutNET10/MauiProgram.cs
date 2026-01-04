@@ -20,19 +20,43 @@ public static class MauiProgram
                 fonts.AddFont("calibrii.ttf", "CItalic");
             });
     
-        // removes underline from entry and editor (if android)
-        Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("NoUnderline", (handler, view) =>
+        // removes underline and sets cursor color for entry and editor (if android)
+        Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("CustomEntry", (handler, view) =>
         {
-            #if ANDROID
+        #if ANDROID
+            // Removes the underline
             handler.PlatformView.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Android.Graphics.Color.Transparent);
-            #endif
+
+            // Fixes the cursor color and selection handles
+            if (Android.OS.Build.VERSION.SdkInt >= Android.OS.BuildVersionCodes.Q)
+            {
+                var whiteColor = Android.Graphics.Color.White;
+        
+                handler.PlatformView.TextCursorDrawable?.SetTint(whiteColor);
+                handler.PlatformView.TextSelectHandle?.SetTint(whiteColor);
+                handler.PlatformView.TextSelectHandleLeft?.SetTint(whiteColor);
+                handler.PlatformView.TextSelectHandleRight?.SetTint(whiteColor);
+            }
+        #endif
         });
 
-        Microsoft.Maui.Handlers.EditorHandler.Mapper.AppendToMapping("NoUnderline", (handler, view) =>
+        Microsoft.Maui.Handlers.EditorHandler.Mapper.AppendToMapping("CustomEditor", (handler, view) =>
         {
-            #if ANDROID
+        #if ANDROID
+            // Removes the underline
             handler.PlatformView.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Android.Graphics.Color.Transparent);
-            #endif
+
+            // Fixes the cursor color and selection handles
+            if (Android.OS.Build.VERSION.SdkInt >= Android.OS.BuildVersionCodes.Q)
+            {
+                var whiteColor = Android.Graphics.Color.White;
+
+                handler.PlatformView.TextCursorDrawable?.SetTint(whiteColor);
+                handler.PlatformView.TextSelectHandle?.SetTint(whiteColor);
+                handler.PlatformView.TextSelectHandleLeft?.SetTint(whiteColor);
+                handler.PlatformView.TextSelectHandleRight?.SetTint(whiteColor);
+            }
+        #endif
         });
         
         #if DEBUG
