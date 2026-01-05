@@ -83,13 +83,12 @@ public class MainPage : ContentPage
                     .Left(),
 
                 new Label()
-                    .Text("Your plants")
+                    .Text("Your plants", TitleColor)
                     .Font(family: "ArchivoBlackRegular", size: 24)
                     .Column(1)
                     .Row(0)
                     .Right()
-                    .TextCenterVertical()
-                    .TextColor(TitleColor),
+                    .TextCenterVertical(),
 
                 new BoxView()
                     .Height(2)
@@ -103,9 +102,8 @@ public class MainPage : ContentPage
         .Padding(15, 15);
 
     private Label BuildNoReminder() => new Label()
-        .Text("No reminders available, create a new plant to make one")
+        .Text("No reminders available, create a new plant to make one", ContainerColor)
         .Font(family: "CNormal", size: 20)
-        .TextColor(ContainerColor)
         .Center()
         .TextCenter();
 
@@ -142,9 +140,8 @@ public class MainPage : ContentPage
                     .Top(),
 
                 new Label()
-                    .Text(title)
+                    .Text(title, Colors.White)
                     .Font(family: "ArchivoBlackRegular", size: 20)
-                    .TextColor(Colors.White)
                     .Top()
                     .Padding(0, 5)
                     .TextCenterHorizontal()
@@ -184,9 +181,8 @@ public class MainPage : ContentPage
             HeightRequest = 50,
             WidthRequest = 50,
             Content = new Label()
-                .Text("1")
+                .Text("1", Colors.White)
                 .Font(family: "CBold", size: 30)
-                .TextColor(Colors.White)
                 .TextCenter()
         }.BackgroundColor(TitleColor);
 
@@ -197,9 +193,8 @@ public class MainPage : ContentPage
             HeightRequest = 50,
             WidthRequest = 50,
             Content = new Label()
-                .Text("2")
+                .Text("2", Colors.White)
                 .Font(family: "CBold", size: 30)
-                .TextColor(Colors.White)
                 .TextCenter()
         }.BackgroundColor(InputBoxColor);
 
@@ -210,9 +205,8 @@ public class MainPage : ContentPage
             HeightRequest = 50,
             WidthRequest = 50,
             Content = new Label()
-                .Text("3")
+                .Text("3", Colors.White)
                 .Font(family: "CBold", size: 30)
-                .TextColor(Colors.White)
                 .TextCenter()
         }.BackgroundColor(InputBoxColor);
 
@@ -223,9 +217,8 @@ public class MainPage : ContentPage
             HeightRequest = 50,
             WidthRequest = 50,
             Content = new Label()
-                .Text("4")
+                .Text("4", Colors.White)
                 .Font(family: "CBold", size: 30)
-                .TextColor(Colors.White)
                 .TextCenter()
         }.BackgroundColor(InputBoxColor);
 
@@ -260,9 +253,8 @@ public class MainPage : ContentPage
                 Children =
                 {
                     new Label()
-                        .Text("Name")
+                        .Text("Name", Colors.White)
                         .Font(family: "ArchivoBlackRegular", size: 20)
-                        .TextColor(Colors.White)
                         .Left()
                         .Row(0),
 
@@ -272,19 +264,16 @@ public class MainPage : ContentPage
                             StrokeThickness = 2,
                             Stroke = SuccessColor,
                             Content = new Entry()
-                                .Text(_plantName)
-                                .Placeholder("Name for your plant")
+                                .Text(_plantName, Colors.White)
+                                .Placeholder("Name for your plant", ContainerColor)
                                 .Font(family: "CNormal", size: 16)
-                                .PlaceholderColor(ContainerColor)
-                                .TextColor(Colors.White)
                                 .Invoke(en => en.TextChanged += (s, e) => _plantName = e.NewTextValue)
                         }.Row(1)
                         .BackgroundColor(InputBoxColor),
 
                     new Label()
-                        .Text("Type")
+                        .Text("Type", Colors.White)
                         .Font(family: "ArchivoBlackRegular", size: 20)
-                        .TextColor(Colors.White)
                         .Left()
                         .Margin(new Thickness(0, 15, 0, 0))
                         .Row(2),
@@ -295,19 +284,16 @@ public class MainPage : ContentPage
                             StrokeThickness = 2,
                             Stroke = ErrorColor,
                             Content = new Entry()
-                                .Text(_plantType)
-                                .Placeholder("Type of your plant")
+                                .Text(_plantType, Colors.White)
+                                .Placeholder("Type of your plant", ContainerColor)
                                 .Font(family: "CNormal", size: 16)
-                                .PlaceholderColor(ContainerColor)
-                                .TextColor(Colors.White)
                                 .Invoke(en => en.TextChanged += (s, e) => _plantType = e.NewTextValue)
                         }.Row(3)
                         .BackgroundColor(InputBoxColor),
 
                     new Label()
-                        .Text("Description")
+                        .Text("Description", Colors.White)
                         .Font(family: "ArchivoBlackRegular", size: 20)
-                        .TextColor(Colors.White)
                         .Left()
                         .Margin(new Thickness(0, 15, 0, 0))
                         .Row(4),
@@ -318,11 +304,9 @@ public class MainPage : ContentPage
                             StrokeThickness = 2,
                             Stroke = ErrorColor,
                             Content = new Editor()
-                                .Text(_plantDescription)
-                                .Placeholder("More information here (about caring or special things about your plant)")
+                                .Text(_plantDescription, Colors.White)
+                                .Placeholder("More information here (about caring or special things about your plant)", ContainerColor)
                                 .Font(family: "CNormal", size: 16)
-                                .PlaceholderColor(ContainerColor)
-                                .TextColor(Colors.White)
                                 .Height(100)
                                 .Invoke(en => en.TextChanged += (s, e) => _plantDescription = e.NewTextValue)
                         }.Row(5)
@@ -367,16 +351,14 @@ public class MainPage : ContentPage
                                     Children =
                                     {
                                         new Label()
-                                            .Text("\uf030")
-                                            .TextColor(ContainerColor)
+                                            .Text("\uf030", ContainerColor)
                                             .Font(family: "FASolid", size: 60)
                                             .Row(0)
                                             .Bottom()
                                             .CenterHorizontal(),
 
                                         new Label()
-                                            .Text("Click here to upload a photo. If you dont then a placeholder wil be used instead")
-                                            .TextColor(ContainerColor)
+                                            .Text("Click here to upload a photo. If you dont then a placeholder wil be used instead", ContainerColor)
                                             .Font(family: "CNormal", size: 20)
                                             .Row(1)
                                             .TextTop()
@@ -388,9 +370,8 @@ public class MainPage : ContentPage
                             .Row(0),
 
                         new Label()
-                            .Text("Preview")
+                            .Text("Preview", Colors.White)
                             .Font(family: "ArchivoBlackRegular", size: 20)
-                            .TextColor(Colors.White)
                             .Left()
                             .Margin(new Thickness(15, 0, 0, 0))
                             .Row(1),
@@ -420,9 +401,8 @@ public class MainPage : ContentPage
                 Children =
                 {
                     new Label()
-                        .Text("Day of first Reminder")
+                        .Text("Day of first Reminder", Colors.White)
                         .Font(family: "ArchivoBlackRegular", size: 20)
-                        .TextColor(Colors.White)
                         .Left()
                         .Row(0),
 
@@ -435,8 +415,7 @@ public class MainPage : ContentPage
                                 ColumnDefinitions = Columns.Define(Auto, Stars(1)),
                                 Children = {
                                     new Label()
-                                        .Text("\uf133")
-                                        .TextColor(Colors.White)
+                                        .Text("\uf133", Colors.White)
                                         .Font(family: "FASolid", size: 20)
                                         .Column(0)
                                         .Center()
@@ -465,9 +444,8 @@ public class MainPage : ContentPage
                         .BackgroundColor(InputBoxColor),
 
                     new Label()
-                        .Text("Interval")
+                        .Text("Interval", Colors.White)
                         .Font(family: "ArchivoBlackRegular", size: 20)
-                        .TextColor(Colors.White)
                         .Left()
                         .Margin(new Thickness(0, 15, 0, 0))
                         .Row(2),
@@ -478,11 +456,9 @@ public class MainPage : ContentPage
                             StrokeThickness = 2,
                             Stroke = ErrorColor,
                             Content = new Entry()
-                                .Text(_plantReminderInterval == 0 ? "" : _plantReminderInterval.ToString())
-                                .Placeholder("Amount of days later for reminder")
+                                .Text(_plantReminderInterval == 0 ? "" : _plantReminderInterval.ToString(), Colors.White)
+                                .Placeholder("Amount of days later for reminder", ContainerColor)
                                 .Font(family: "CNormal", size: 16)
-                                .PlaceholderColor(ContainerColor)
-                                .TextColor(Colors.White)
                                 .Invoke(en => en.TextChanged += (s, e) => 
                                 {
                                     // Try to parse the text. If it's a number, update our variable.
@@ -502,6 +478,88 @@ public class MainPage : ContentPage
             }.Margin(15, 15)
         }.BackgroundColor(ContainerColor)
         .Margin(new Thickness(0, 15, 0, 5));
+    
+    private Border BuildStep4Forms()
+    {
+        return new Border
+            {
+                StrokeShape = new RoundRectangle { CornerRadius = 10 },
+                StrokeThickness = 0,
+                Content = new Border
+                            {
+                                StrokeShape = new RoundRectangle { CornerRadius = 5 },
+                                StrokeThickness = 0,
+                                Content = new Grid
+                                {
+                                    RowDefinitions = Rows.Define(Stars(1), Stars(1), Stars(1), Stars(1), Stars(1), Stars(1), Stars(1), Stars(1), Stars(1)),
+                                    Children =
+                                    {
+                                        CreatePlantCard(_plantName ?? "Groot", _previewImage)
+                                            .Row(0)
+                                            .Margin(new Thickness(0, 25, 0, 0)),
+                                        
+                                        new Label()
+                                            .Text("Type", Colors.White)
+                                            .Font(family: "ArchivoBlackRegular", size: 20)
+                                            .Left()
+                                            .Margin(new Thickness(25, 0, 0, 0))
+                                            .Row(1),
+                                        
+                                        new Label()
+                                            .Text(_plantType, Colors.White)
+                                            .Font(family: "CNormal", size: 20)
+                                            .Left()
+                                            .Margin(new Thickness(25, 0, 0, 0))
+                                            .Row(2),
+                                        
+                                        new Label()
+                                            .Text("Description", Colors.White)
+                                            .Font(family: "ArchivoBlackRegular", size: 20)
+                                            .Left()
+                                            .Margin(new Thickness(25, 0, 0, 0))
+                                            .Row(3),
+                                        
+                                        new Label()
+                                            .Text(_plantDescription, Colors.White)
+                                            .Font(family: "CNormal", size: 20)
+                                            .Left()
+                                            .Margin(new Thickness(25, 0, 0, 0))
+                                            .Row(4),
+                                        
+                                        new Label()
+                                            .Text("Date", Colors.White)
+                                            .Font(family: "ArchivoBlackRegular", size: 20)
+                                            .Left()
+                                            .Margin(new Thickness(25, 0, 0, 0))
+                                            .Row(5),
+                                        
+                                        new Label()
+                                            .Text(_selectedDate.Day + "." +  _selectedDate.Month + "." + _selectedDate.Year, Colors.White)
+                                            .Font(family: "CNormal", size: 20)
+                                            .Left()
+                                            .Margin(new Thickness(25, 0, 0, 0))
+                                            .Row(6),
+                                        
+                                        new Label()
+                                            .Text("Interval", Colors.White)
+                                            .Font(family: "ArchivoBlackRegular", size: 20)
+                                            .Left()
+                                            .Margin(new Thickness(25, 0, 0, 0))
+                                            .Row(7),
+                                        
+                                        new Label()
+                                            .Text(_plantReminderInterval.ToString(), Colors.White)
+                                            .Font(family: "CNormal", size: 20)
+                                            .Left()
+                                            .Margin(new Thickness(25, 0, 0, 25))
+                                            .Row(8),
+                                    }
+                                }
+                            }.BackgroundColor(InputBoxColor)
+                            .Margin(15),
+            }.BackgroundColor(ContainerColor)
+            .Margin(new Thickness(0, 15, 0, 5));
+    }
 
     private Grid BuildFormControl()
     {
@@ -511,9 +569,8 @@ public class MainPage : ContentPage
                 StrokeThickness = 0,
                 HeightRequest = 60,
                 Content = new Label()
-                    .Text("BACK")
+                    .Text("BACK", Colors.White)
                     .Font(family: "ArchivoBlackRegular", size: 20)
-                    .TextColor(Colors.White)
                     .Center()
             }.BackgroundColor(TitleColor)
             .Column(0)
@@ -531,9 +588,8 @@ public class MainPage : ContentPage
                 StrokeThickness = 0,
                 HeightRequest = 60,
                 Content = new Label()
-                    .Text("CONTINUE")
+                    .Text("CONTINUE", Colors.White)
                     .Font(family: "ArchivoBlackRegular", size: 20)
-                    .TextColor(Colors.White)
                     .Center()
             }.BackgroundColor(TitleColor)
             .Column(1)
@@ -564,8 +620,7 @@ public class MainPage : ContentPage
                     new TapGestureRecognizer() { Command = new Command(() => UpdateNavigation(0)) }
                 }
             }
-            .Text("\uf133")
-            .TextColor(ContainerColor)
+            .Text("\uf133", ContainerColor)
             .Font(family: "FASolid", size: 30)
             .Column(0)
             .Center();
@@ -577,8 +632,7 @@ public class MainPage : ContentPage
                     new TapGestureRecognizer() { Command = new Command(() => UpdateNavigation(1)) }
                 }
             }
-            .Text("\uf015")
-            .TextColor(ActiveIconColor)
+            .Text("\uf015", ActiveIconColor)
             .Font(family: "FASolid", size: 30)
             .Column(1)
             .Center();
@@ -590,8 +644,7 @@ public class MainPage : ContentPage
                     new TapGestureRecognizer() { Command = new Command(() => UpdateNavigation(2)) }
                 }
             }
-            .Text("\uf067")
-            .TextColor(ContainerColor)
+            .Text("\uf067", ContainerColor)
             .Font(family: "FASolid", size: 30)
             .Column(2)
             .Center();
@@ -649,7 +702,7 @@ public class MainPage : ContentPage
             0 => BuildStep1Forms(),
             1 => BuildStep2Forms(),
             2 => BuildStep3Forms(),
-            3 => BuildStep1Forms(),
+            3 => BuildStep4Forms(),
             _ => BuildStep1Forms() // Most certain only her for the compiler
         };
 
