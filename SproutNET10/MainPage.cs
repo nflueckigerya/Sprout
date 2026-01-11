@@ -1,4 +1,5 @@
-﻿using CommunityToolkit.Maui.Markup;
+﻿using System.Runtime.InteropServices.JavaScript;
+using CommunityToolkit.Maui.Markup;
 using CommunityToolkit.Maui.Markup.LeftToRight;
 using Microsoft.Maui.Controls.Shapes;
 using static CommunityToolkit.Maui.Markup.GridRowsColumns;
@@ -10,30 +11,44 @@ public class MainPage : ContentPage
 {
     // Variables with underscore are for the whole class and variables without it ar possibly only available in the current method
     private ContentView _activePage = null!; // Tell the compiler not to worry that this is null at first
-    private Label _navCalendar = null!;
+    private Label _navInfo = null!;
     private Label _navHome = null!;
     private Label _navPlus = null!;
+    private Label _navFAQ = null!;
+    
+    private List<Plant> _plants = new();
 
     private ContentView _activeStep = null!;
     private int _stepIndex;
     
     private Border _step1Nav = null!;
-    private string _plantName = null!;
-    private string _plantType = null!;
-    private string _plantDescription = null!;
+    private string _plantName = string.Empty; // Must be like this for validation purpose
+    private string _plantType = string.Empty;
+    private string _plantDescription = string.Empty;
     
     private Border _step2Nav = null!;
     private string _previewImage = "default_plant.jpg";
     
     private Border _step3Nav = null!;
     private DateTime _selectedDate = DateTime.Today;
-    private int _plantReminderInterval;
+    private int _plantReminderInterval = 1;
+    private bool _isReminderEnabled = false; 
    
     private Border _step4Nav = null!;
     
     private Border[] _stepsArray = null!;
     private Border _buttonContinue = null!;
     private Border _buttonBack = null!;
+    
+    private readonly Dictionary<string, string> _faqData = new()
+    {
+        { "How often should I water?", "Most plants prefer to dry out slightly between waterings. Check the soil moisture first!" },
+        { "What is 'Indirect Light'?", "Bright light that doesn't hit the leaves directly, like near a north-facing window." },
+        { "My leaves are turning yellow!", "This is usually a sign of overwatering or poor drainage. Check the roots!" },
+        { "How do I add a new plant?", "Click the 'Add' button on the home screen and follow the 4-step wizard." }
+    };
+
+    private PlantValidation _validator = new();
 
     public MainPage()
     {
@@ -64,7 +79,7 @@ public class MainPage : ContentPage
         {
             // (1) stands for the ratio in which the space gets assigned to the columns
             ColumnDefinitions = Columns.Define(Stars(1), Stars(1)),
-            //2 for border, sadly to implement border a whole new row (2px) is needed
+            // 2 for border, sadly to implement border a whole new row (2px) is needed
             RowDefinitions = Rows.Define(Auto, 12),
             Children =
             {
@@ -101,23 +116,116 @@ public class MainPage : ContentPage
         }
         .Padding(15, 15);
 
-    private Label BuildNoReminder() => new Label()
-        .Text("No reminders available, create a new plant to make one", ContainerColor)
-        .Font(family: "CNormal", size: 20)
-        .Center()
-        .TextCenter();
-
-    private ScrollView BuildPlantList() => new ScrollView
+    private View BuildInfo()
     {
-        Content = new VerticalStackLayout
+        return new ScrollView 
         {
-            Children =
+            Content = new VerticalStackLayout
             {
-                CreatePlantCard("example1", "default_plant.jpg"),
-                CreatePlantCard("example2", "default_plant.jpg")
+                Spacing = 20,
+                Padding = 20,
+                Children = 
+                {
+                    new Label()
+                        .Text("Settings & Info")
+                        .Font(family: "CBold", size: 28)
+                        .TextColor(TitleColor)
+                        .CenterHorizontal()
+                        .Margin(new Thickness(0, 0, 0, 10)),
+                    
+                    new Border
+                    {
+                        StrokeShape = new RoundRectangle { CornerRadius = 15 },
+                        StrokeThickness = 0,
+                        BackgroundColor = ContainerColor,
+                        Padding = 20,
+                        Content = new VerticalStackLayout
+                        {
+                            Spacing = 15,
+                            Children = 
+                            {
+                                new Label()
+                                    .Text("Notification Theme")
+                                    .TextColor(TitleColor)
+                                    .Font(family: "CBold", size: 18),
+                                
+                                new RadioButton { Content = "Nature Sounds (Default)", IsChecked = true, TextColor = Colors.White, GroupName = "NotifStyle" },
+                                new RadioButton { Content = "Minimalist Tones", TextColor = Colors.White, GroupName = "NotifStyle" },
+                                new RadioButton { Content = "Vibrate Only", TextColor = Colors.White, GroupName = "NotifStyle" }
+                            }
+                        }
+                    },
+
+                        
+                    new Border
+                    {
+                        StrokeShape = new RoundRectangle { CornerRadius = 15 },
+                        StrokeThickness = 0,
+                        BackgroundColor = ContainerColor,
+                        Padding = 20,
+                        Content = new HorizontalStackLayout
+                        {
+                            Spacing = 20,
+                            Children = 
+                            {
+                                new CheckBox { IsChecked = true, Color = SuccessColor },
+                                new Label()
+                                    .Text("Enable Haptic Feedback")
+                                    .TextColor(Colors.White)
+                                    .Font(family: "CNormal", size: 16)
+                                    .CenterVertical()
+                            }
+                        }
+                    },
+                    
+                    new VerticalStackLayout
+                    {
+                        Spacing = 5,
+                        HorizontalOptions = LayoutOptions.Center,
+                        Children = 
+                        {
+                            new Label()
+                                .Text("Designed for Plant Lovers")
+                                .Font(size: 14)
+                                .TextColor(Colors.Gray),
+                            new Label()
+                                .Text("Version 1.0.1")
+                                .Font(size: 12)
+                                .TextColor(Colors.DimGray)
+                                .CenterHorizontal()
+                        }
+                    }.Margin(new Thickness(0, 30))
+                }
             }
+        };
+    }
+
+    private View BuildPlantList()
+    {
+        if (_plants.Count == 0)
+        {
+            return new Label()
+                .Text("No plants available, create a new plant to start", ContainerColor)
+                .Font(family: "CNormal", size: 20)
+                .Center()
+                .TextCenter();
         }
-    };
+        
+        var stack = new VerticalStackLayout 
+        { 
+            Spacing = 10 
+        }.Padding(15);
+
+        foreach (var plant in _plants)
+        {
+            stack.Children.Add(CreatePlantCard(plant.Name, plant.ImageSource));
+        }
+
+        return new ScrollView
+        {
+            Content = stack
+        };
+    }
 
     private Border CreatePlantCard(string title, string imageSource) => new Border
     {
@@ -249,7 +357,7 @@ public class MainPage : ContentPage
             StrokeThickness = 0,
             Content = new Grid
             {
-                RowDefinitions = Rows.Define(Stars(1), Stars(1), Stars(1), Stars(1), Stars(1), Stars(3)),
+                RowDefinitions = Rows.Define(Stars(1), Stars(1), Stars(1), Stars(1), Stars(1), Stars(1), Stars(1), Stars(3), Stars(1)),
                 Children =
                 {
                     new Label()
@@ -262,55 +370,73 @@ public class MainPage : ContentPage
                         {
                             StrokeShape = new RoundRectangle { CornerRadius = 5 },
                             StrokeThickness = 2,
-                            Stroke = SuccessColor,
+                            Stroke = _validator.ValidatedUntilStep < 1 ? Colors.Transparent : (_validator.IsNameInvalid ? ErrorColor : SuccessColor),
                             Content = new Entry()
                                 .Text(_plantName, Colors.White)
-                                .Placeholder("Name for your plant", ContainerColor)
+                                .Placeholder("Your plants name", ContainerColor)
                                 .Font(family: "CNormal", size: 16)
                                 .Invoke(en => en.TextChanged += (s, e) => _plantName = e.NewTextValue)
                         }.Row(1)
                         .BackgroundColor(InputBoxColor),
 
                     new Label()
+                        .Text("Name is needed and has 2-25 characters", _validator.ValidatedUntilStep < 1 ? Colors.Transparent : (_validator.IsNameInvalid ? ErrorColor : Colors.Transparent))
+                        .Font(family: "CNormal", size: 10)
+                        .Left()
+                        .Row(2),
+                    
+                    new Label()
                         .Text("Type", Colors.White)
                         .Font(family: "ArchivoBlackRegular", size: 20)
                         .Left()
                         .Margin(new Thickness(0, 15, 0, 0))
-                        .Row(2),
+                        .Row(3),
 
                     new Border
                         {
                             StrokeShape = new RoundRectangle { CornerRadius = 5 },
                             StrokeThickness = 2,
-                            Stroke = ErrorColor,
+                            Stroke = _validator.ValidatedUntilStep < 1 ? Colors.Transparent : (_validator.IsTypeInvalid ? ErrorColor : SuccessColor),
                             Content = new Entry()
                                 .Text(_plantType, Colors.White)
-                                .Placeholder("Type of your plant", ContainerColor)
+                                .Placeholder("Your plants type", ContainerColor)
                                 .Font(family: "CNormal", size: 16)
                                 .Invoke(en => en.TextChanged += (s, e) => _plantType = e.NewTextValue)
-                        }.Row(3)
+                        }.Row(4)
                         .BackgroundColor(InputBoxColor),
+                    
+                    new Label()
+                        .Text("Type is needed and has 2-25 characters", _validator.ValidatedUntilStep < 1 ? Colors.Transparent : (_validator.IsTypeInvalid ? ErrorColor : Colors.Transparent))
+                        .Font(family: "CNormal", size: 10)
+                        .Left()
+                        .Row(5),
 
                     new Label()
                         .Text("Description", Colors.White)
                         .Font(family: "ArchivoBlackRegular", size: 20)
                         .Left()
                         .Margin(new Thickness(0, 15, 0, 0))
-                        .Row(4),
+                        .Row(6),
 
                     new Border
                         {
                             StrokeShape = new RoundRectangle { CornerRadius = 5 },
                             StrokeThickness = 2,
-                            Stroke = ErrorColor,
+                            Stroke = _validator.ValidatedUntilStep < 1 ? Colors.Transparent : (_validator.IsDescriptionInvalid ? ErrorColor : SuccessColor),
                             Content = new Editor()
                                 .Text(_plantDescription, Colors.White)
                                 .Placeholder("More information here (about caring or special things about your plant)", ContainerColor)
                                 .Font(family: "CNormal", size: 16)
                                 .Height(100)
                                 .Invoke(en => en.TextChanged += (s, e) => _plantDescription = e.NewTextValue)
-                        }.Row(5)
+                        }.Row(7)
                         .BackgroundColor(InputBoxColor),
+                    
+                    new Label()
+                        .Text("Description can't be longer than 100 characters", _validator.ValidatedUntilStep < 1 ? Colors.Transparent : (_validator.IsDescriptionInvalid ? ErrorColor : Colors.Transparent))
+                        .Font(family: "CNormal", size: 10)
+                        .Left()
+                        .Row(8)
                 }
             }.Margin(15, 15)
         }.BackgroundColor(ContainerColor)
@@ -397,7 +523,7 @@ public class MainPage : ContentPage
             StrokeThickness = 0,
             Content = new Grid
             {
-                RowDefinitions = Rows.Define(Stars(1), Stars(1), Stars(1), Stars(1)),
+                RowDefinitions = Rows.Define(Stars(1), Stars(1), Stars(1), Stars(1),  Stars(1)),
                 Children =
                 {
                     new Label()
@@ -454,26 +580,63 @@ public class MainPage : ContentPage
                         {
                             StrokeShape = new RoundRectangle { CornerRadius = 5 },
                             StrokeThickness = 2,
-                            Stroke = ErrorColor,
-                            Content = new Entry()
-                                .Text(_plantReminderInterval == 0 ? "" : _plantReminderInterval.ToString(), Colors.White)
-                                .Placeholder("Amount of days later for reminder", ContainerColor)
-                                .Font(family: "CNormal", size: 16)
-                                .Invoke(en => en.TextChanged += (s, e) => 
+                            Stroke = _validator.ValidatedUntilStep < 3 ? Colors.Transparent : (_validator.IsIntervalInvalid ? ErrorColor : SuccessColor),
+                            Padding = new Thickness(15, 10), // Give the slider some breathing room inside the box
+                            Content = new Grid
+                            {
+                                RowDefinitions = Rows.Define(Auto, Auto),
+                                Children = 
                                 {
-                                    // Try to parse the text. If it's a number, update our variable.
-                                    if (int.TryParse(e.NewTextValue, out int result))
-                                    {
-                                        _plantReminderInterval = result;
-                                    }
-                                    else 
-                                    {
-                                        // If the user deletes everything (empty string), set it to 0
-                                        _plantReminderInterval = 0;
-                                    }
-                                })
+                                    new Label()
+                                        .Text($"Every {_plantReminderInterval} days")
+                                        .Font(family: "CBold", size: 16)
+                                        .TextColor(Colors.White)
+                                        .CenterHorizontal()
+                                        .Row(0),
+                                    
+                                    new Slider
+                                        {
+                                            Minimum = 1,
+                                            Maximum = 31,
+                                            Value = _plantReminderInterval == 0 ? 7 : _plantReminderInterval,
+                                            MinimumTrackColor = SuccessColor,
+                                            MaximumTrackColor = ContainerColor,
+                                            ThumbColor = TitleColor
+                                        }
+                                        .Row(1)
+                                        .Invoke(s => s.ValueChanged += (sender, e) => 
+                                        {
+                                            int newValue = (int)Math.Round(e.NewValue);
+                                            if (newValue != _plantReminderInterval)
+                                            {
+                                                _plantReminderInterval = newValue;
+                                                UpdateStepper(0); // Refresh to update the Label above
+                                            }
+                                        })
+                                }
+                            }
                         }.Row(3)
-                        .BackgroundColor(InputBoxColor)
+                        .BackgroundColor(InputBoxColor),
+                    
+                    new HorizontalStackLayout
+                        {
+                            Spacing = 10,
+                            Children = 
+                            {
+                                new CheckBox
+                                    {
+                                        IsChecked = _isReminderEnabled,
+                                        Color = SuccessColor
+                                    }
+                                    .Invoke(cb => cb.CheckedChanged += (s, e) => _isReminderEnabled = e.Value),
+
+                                new Label()
+                                .Text("Enable watering reminders", Colors.White)
+                                .TextColor(_validator.IsConsentInvalid ? ErrorColor : Colors.White)
+                                .Font(family: "CNormal", size: 16)
+                                .CenterVertical()
+                            }
+                        }.Row(4)
                 }
             }.Margin(15, 15)
         }.BackgroundColor(ContainerColor)
@@ -541,14 +704,14 @@ public class MainPage : ContentPage
                                             .Row(6),
                                         
                                         new Label()
-                                            .Text("Interval", Colors.White)
+                                            .Text("Reminder", Colors.White)
                                             .Font(family: "ArchivoBlackRegular", size: 20)
                                             .Left()
                                             .Margin(new Thickness(25, 0, 0, 0))
                                             .Row(7),
                                         
                                         new Label()
-                                            .Text(_plantReminderInterval.ToString(), Colors.White)
+                                            .Text("Every " + _plantReminderInterval.ToString() + " days", Colors.White)
                                             .Font(family: "CNormal", size: 20)
                                             .Left()
                                             .Margin(new Thickness(25, 0, 0, 25))
@@ -610,17 +773,81 @@ public class MainPage : ContentPage
             }
         };
     }
+    
+    private View BuildFAQ()
+    {
+        var answerLabel = new Label()
+            .Text("Select a question above to see the answer.")
+            .TextColor(Colors.LightGray)
+            .Font(family: "CItalic", size: 16)
+            .Center();
+
+        var faqPicker = new Picker
+        {
+            Title = "Choose a question...",
+            TitleColor = Colors.Gray,
+            TextColor = TitleColor,
+            ItemsSource = _faqData.Keys.ToList(),
+            FontFamily = "CBold"
+        };
+        
+        faqPicker.SelectedIndexChanged += (s, e) =>
+        {
+            if (faqPicker.SelectedIndex != -1)
+            {
+                string selectedQuestion = faqPicker.Items[faqPicker.SelectedIndex];
+                answerLabel.Text = _faqData[selectedQuestion];
+                answerLabel.TextColor = Colors.White;
+                answerLabel.FontAttributes = FontAttributes.None;
+            }
+        };
+
+        return new ScrollView
+        {
+            Content = new VerticalStackLayout
+            {
+                Spacing = 20,
+                Padding = 25,
+                Children = 
+                {
+                    new Label()
+                        .Text("Common Questions")
+                        .Font(family: "CBold", size: 28)
+                        .TextColor(TitleColor)
+                        .CenterHorizontal(),
+                    
+                    new Border
+                    {
+                        StrokeShape = new RoundRectangle { CornerRadius = 15 },
+                        BackgroundColor = InputBoxColor,
+                        Padding = 10,
+                        Content = faqPicker
+                    },
+                    
+                    new Border
+                    {
+                        StrokeShape = new RoundRectangle { CornerRadius = 15 },
+                        StrokeThickness = 2,
+                        Stroke = ContainerColor,
+                        BackgroundColor = Colors.Transparent,
+                        Padding = 20,
+                        Content = answerLabel
+                    }.Margin(new Thickness(0, 10))
+                }
+            }
+        };
+    }
 
     private Grid BuildNav()
     {
-        _navCalendar = new Label
+        _navInfo = new Label
             {
                 GestureRecognizers =
                 {
                     new TapGestureRecognizer() { Command = new Command(() => UpdateNavigation(0)) }
                 }
             }
-            .Text("\uf133", ContainerColor)
+            .Text("\uf129", ContainerColor)
             .Font(family: "FASolid", size: 30)
             .Column(0)
             .Center();
@@ -648,16 +875,29 @@ public class MainPage : ContentPage
             .Font(family: "FASolid", size: 30)
             .Column(2)
             .Center();
+        
+        _navFAQ = new Label
+            {
+                GestureRecognizers =
+                {
+                    new TapGestureRecognizer() { Command = new Command(() => UpdateNavigation(3)) }
+                }
+            }
+            .Text("\uf059", ContainerColor)
+            .Font(family: "FASolid", size: 30)
+            .Column(2)
+            .Center();
 
         return new Grid
         {
             // (1) stands for the ratio in which the space gets assigned to the columns
-            ColumnDefinitions = Columns.Define(Stars(1), Stars(1), Stars(1)),
+            ColumnDefinitions = Columns.Define(Stars(1), Stars(1), Stars(1), Stars(1)),
             Children =
             {
-                _navCalendar.Column(0),
+                _navInfo.Column(0),
                 _navHome.Column(1),
-                _navPlus.Column(2)
+                _navPlus.Column(2),
+                _navFAQ.Column(3)
             }
         }.Padding(15, 15);
     }
@@ -669,9 +909,10 @@ public class MainPage : ContentPage
         View newPage = index switch
         {
             //How can I reach the default, I have to put something in on call
-            0 => BuildNoReminder(),
+            0 => BuildInfo(),
             1 => BuildPlantList(),
             2 => BuildNewPlant(),
+            3 => BuildFAQ(),
             _ => BuildPlantList() // Most certain only her for the compiler
         };
 
@@ -679,16 +920,18 @@ public class MainPage : ContentPage
         _activePage.Content = newPage;
 
         // Reset all colors
-        _navCalendar.TextColor = ContainerColor;
+        _navInfo.TextColor = ContainerColor;
         _navHome.TextColor = ContainerColor;
         _navPlus.TextColor = ContainerColor;
+        _navFAQ.TextColor = ContainerColor;
 
         // Highlight the active icon
         switch (index)
         {
-            case 0: _navCalendar.TextColor = ActiveIconColor; break;
+            case 0: _navInfo.TextColor = ActiveIconColor; break;
             case 1: _navHome.TextColor = ActiveIconColor; break;
             case 2: _navPlus.TextColor = ActiveIconColor; break;
+            case 3: _navFAQ.TextColor = ActiveIconColor; break;
         }
     }
 
@@ -727,7 +970,62 @@ public class MainPage : ContentPage
         {
             await button.ScaleToAsync(0.95, 75);
             await button.ScaleToAsync(1, 75);
-            UpdateStepper(direction);
+            
+            // BACK on first step -> directly to home
+            if (_stepIndex == 0 && direction < 0)
+            {
+                UpdateNavigation(1);
+                return;
+            }
+
+            // If going FORWARD, we must validate first
+            if (direction > 0)
+            {
+                bool isValid = _validator.ValidateStep(_stepIndex + 1, _plantName, _plantType, _plantDescription, _plantReminderInterval, _isReminderEnabled);
+            
+                if (!isValid)
+                {
+                    // Validation failed, refresh the current view to show red borders
+                    UpdateStepper(0); 
+                    return;
+                }
+            }
+
+            // SAVE
+            if (_stepIndex == 3 && direction > 0)
+            {
+                var newPlant = new Plant
+                {
+                    Name = _plantName,
+                    Type = _plantType,
+                    Description = _plantDescription,
+                    ImageSource = _previewImage,
+                    ReminderDate = _selectedDate,
+                    Interval = _plantReminderInterval,
+                    RemindersEnabled = _isReminderEnabled
+                };
+                
+                _plants.Add(newPlant);
+                
+                _plantName = string.Empty;
+                _plantType = string.Empty;
+                _plantDescription = string.Empty;
+                
+                _previewImage = "default_plant.jpg";
+
+                _selectedDate = DateTime.Today;
+                _plantReminderInterval = 1;
+                
+                _validator.Reset();
+                
+                // Logic for SAVE
+                // Database safe possible here
+                UpdateNavigation(1); // Go back to home
+            }
+            else
+            {
+                UpdateStepper(direction);
+            }
         }
         catch (Exception ex)
         {

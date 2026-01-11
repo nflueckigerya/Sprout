@@ -59,6 +59,29 @@ public static class MauiProgram
         #endif
         });
         
+        Microsoft.Maui.Handlers.RadioButtonHandler.Mapper.AppendToMapping("CustomRadioButton", (handler, view) =>
+        {
+        #if ANDROID
+            var green = Android.Graphics.Color.ParseColor("#B1E32C"); 
+            var gray = Android.Graphics.Color.Gray;
+            
+            int[][] states = new int[][] 
+            {
+                new int[] { Android.Resource.Attribute.StateChecked },
+                new int[] { -Android.Resource.Attribute.StateChecked }
+            };
+
+            int[] colors = new int[] { green, gray };
+            
+            var colorStateList = new Android.Content.Res.ColorStateList(states, colors);
+            
+            if (handler.PlatformView is Android.Widget.CompoundButton radioButton)
+            {
+                radioButton.ButtonTintList = colorStateList;
+            }
+        #endif
+        });
+        
         #if DEBUG
         builder.Logging.AddDebug();
         #endif
